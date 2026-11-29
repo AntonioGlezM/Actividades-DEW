@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14 - Formularios Dinámicos y Tablas en el DOM (DEW)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --border: #cbd5e1;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg);
+            color: #1e293b;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; }
+        header span { font-size: 0.9rem; opacity: 0.85; }
+        .grid-lab {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 950px) {
+            .grid-lab { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 8px;
+            color: var(--primary);
+        }
+        /* Zona DOM de pruebas */
+        .dom-sandbox {
+            border: 2px dashed #94a3b8;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .etiqueta-info {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #334155;
+            color: #f8fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .form-container {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            min-height: 48px;
+        }
+        .form-dinamico-grid {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+        .form-dinamico-grid label {
+            font-weight: 600;
+            font-size: 0.86rem;
+            color: #334155;
+        }
+        .form-dinamico-grid input {
+            padding: 6px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            font-size: 0.86rem;
+        }
+        .form-dinamico-acciones {
+            grid-column: 1 / -1;
+            margin-top: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 0.88rem;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        th {
+            background: #1e293b;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        tbody tr:nth-child(even) {
+            background: #f1f5f9;
+        }
+        .fila-nueva {
+            background-color: #dcfce7 !important;
+            color: #14532d;
+            font-weight: 600;
+        }
+        /* Tarjetas explicativas */
+        .metodo-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+        .metodo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .metodo-header code {
+            background: #e0e7ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .badge-return {
+            font-size: 0.76rem;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .metodo-desc {
+            font-size: 0.85rem;
+            color: #334155;
+            margin: 4px 0 8px 0;
+            line-height: 1.45;
+        }
+        .comparativa-box {
+            background: #f1f5f9;
+            border-left: 3px solid #2563eb;
+            padding: 8px 10px;
+            margin: 8px 0 10px 0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.48;
+        }
+        .grupo-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.83rem;
+        }
+        button:hover { background: #1d4ed8; }
+        button.btn-secundario {
+            background: #0f766e;
+        }
+        button.btn-secundario:hover { background: #115e59; }
+        button.btn-neutro {
+            background: #475569;
+        }
+        button.btn-neutro:hover { background: #334155; }
+        button.btn-reset {
+            background: #dc2626;
+        }
+        button.btn-reset:hover { background: #b91c1c; }
+        /* Inspector visual */
+        .console-box {
+            background: var(--code-bg);
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            min-height: 165px;
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+        .console-box .log-title { color: var(--code-text); font-weight: bold; }
+        .console-box .log-type { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Nivel 14: Formularios Dinámicos y Tablas en el DOM</h1>
+        <span>Módulo DEW · 2.º DAW — submit, preventDefault(), insertRow(), insertCell() y reset()</span>
+    </div>
+    <button id="btnReset" class="btn-reset">Reiniciar Todo</button>
+</header>
+
+<div class="grid-lab">
+    <!-- COLUMNA IZQUIERDA: CONTENEDOR FORMULARIO + TABLA + INSPECTOR -->
+    <div class="panel">
+        <h2>1. Escenario Interactivo (Formulario y Tabla de Alumnos)</h2>
+        <div class="dom-sandbox" id="sandbox">
+            <span class="etiqueta-info">Contenedor dinámico: div#form-container</span>
+            <div id="form-container" class="form-container">
+                <span style="color: #64748b; font-size: 0.84rem;">(El formulario aún no existe en el DOM. Pulsa "1. Crear formulario" para fabricarlo)</span>
+            </div>
+
+            <span class="etiqueta-info">Tabla destino: table#alumnosTable (tbody)</span>
+            <table id="alumnosTable">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Edad</th>
+                        <th>Curso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Las filas de los alumnos se agregarán aquí con insertRow() -->
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top: 18px;">2. Inspector de Eventos y Operaciones DOM</h2>
+        <div class="console-box" id="visualConsole">
+            <span class="log-title">// Sigue el flujo: primero genera el formulario dinámicamente, rellénalo y envíalo para ver cómo se insertan las filas en la tabla...</span>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: LOS 4 PILARES DEL EJERCICIO -->
+    <div class="panel">
+        <h2>3. Conceptos Clave del Ejercicio</h2>
+
+        <!-- 1. Creación del formulario dinámico -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>document.createElement('form')</code>
+                <span class="badge-return">Paso 1: Construir</span>
+            </div>
+            <p class="metodo-desc">
+                Crea en memoria un elemento <code>form</code> junto con sus etiquetas <code>label</code>, campos <code>input</code> (con <code>required = true</code>) y un botón de tipo <code>submit</code>.
+            </p>
+            <div class="comparativa-box">
+                <strong>¿Por qué limpiamos antes el contenedor?</strong> Al hacer <code>formContainer.replaceChildren()</code> (o <code>innerHTML = ''</code>) antes de insertar el formulario, evitamos que se dupliquen formularios si el usuario pulsa el botón varias veces.
+            </div>
+            <button id="addAlumnoBtn">1. Crear formulario dinámico</button>
+        </div>
+
+        <!-- 2. Evento submit y preventDefault() -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>formulario.addEventListener('submit', e)</code>
+                <span class="badge-return">Paso 2: Interceptar envío</span>
+            </div>
+            <p class="metodo-desc">
+                El evento <code>submit</code> se escucha siempre sobre la etiqueta <strong><code>form</code></strong> (no sobre el botón) porque también se dispara si el usuario pulsa la tecla <strong>Enter</strong> dentro de un campo.
+            </p>
+            <div class="comparativa-box">
+                <strong>¿Para qué sirve e.preventDefault()?</strong> Por defecto, al enviar un formulario HTML, el navegador intenta mandar los datos a una URL y <strong>recarga toda la página</strong> (borrando todo lo que hubieras hecho en JS). <code>e.preventDefault()</code> frena esa recarga para que podamos procesar los datos en JavaScript.
+            </div>
+        </div>
+
+        <!-- 3. API nativa de tablas: insertRow() e insertCell() -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>tbody.insertRow()</code> y <code>fila.insertCell()</code>
+                <span class="badge-return">Paso 3: Pintar en tabla</span>
+            </div>
+            <p class="metodo-desc">
+                Las tablas HTML tienen métodos propios en el DOM que ahorran tener que crear etiquetas <code>tr</code> y <code>td</code> manualmente:
+            </p>
+            <div class="comparativa-box">
+                • <strong>tbody.insertRow():</strong> Crea una nueva fila <code>tr</code> y la inserta automáticamente al final del cuerpo de la tabla (si le pasas <code>0</code>, la inserta al principio).<br>
+                • <strong>nuevaFila.insertCell():</strong> Crea una celda <code>td</code> dentro de esa fila y la devuelve lista para asignarle su <code>textContent</code>.
+            </div>
+            <button id="btnDemoFila" class="btn-secundario">3. Probar insertRow() con alumno de ejemplo</button>
+        </div>
+
+        <!-- 4. Limpieza con formulario.reset() -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>formulario.reset()</code>
+                <span class="badge-return">Paso 4: Limpiar campos</span>
+            </div>
+            <p class="metodo-desc">
+                En lugar de vaciar cada input uno por uno (<code>nombreInput.value = ''</code>, <code>edadInput.value = ''</code>...), el método nativo <code>formulario.reset()</code> devuelve todos los controles del formulario a su estado inicial de una sola vez.
+            </p>
+            <button id="btnVaciarTabla" class="btn-neutro">4. Vaciar filas de la tabla</button>
+        </div>
+
+        <!-- 5. Reto avanzado: columna Acciones con botón Eliminar -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>elemento.closest('tr').remove()</code>
+                <span class="badge-return">Reto avanzado: Eliminar fila</span>
+            </div>
+            <p class="metodo-desc">
+                Cada fila añade una celda extra con un botón <strong>Eliminar</strong>. Al pulsarlo, <code>closest('tr')</code> sube desde el botón hasta la fila <code>tr</code> que lo contiene, y <code>.remove()</code> la borra del DOM.
+            </p>
+            <div class="comparativa-box">
+                <strong>¿Por qué <code>closest('tr')</code> y no una referencia guardada?</strong> El botón no sabe de antemano en qué fila va a acabar; subiendo por el DOM desde el propio botón pulsado siempre se localiza su fila exacta, sin tener que guardar índices.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('visualConsole');
+    const formContainer = document.getElementById('form-container');
+    const addAlumnoBtn = document.getElementById('addAlumnoBtn');
+    const tbodyAlumnos = document.getElementById('alumnosTable').getElementsByTagName('tbody')[0];
+
+    function mostrarLog(paso, apisUsadas, explicacion) {
+        consoleBox.innerHTML =
+            '<div><span class="log-title">> Evento / Acción:</span> ' + paso + '</div>' +
+            '<div><span class="log-type">> Métodos DOM:</span> ' + apisUsadas + '</div>' +
+            '<hr style="border-color: #334155;">' +
+            '<div>' + explicacion + '</div>';
+    }
+
+    function insertarAlumnoEnTabla(nombre, edad, curso) {
+        const nuevaFila = tbodyAlumnos.insertRow();
+        nuevaFila.classList.add('fila-nueva');
+
+        const celdaNombre = nuevaFila.insertCell();
+        celdaNombre.textContent = nombre;
+
+        const celdaEdad = nuevaFila.insertCell();
+        celdaEdad.textContent = edad + ' años';
+
+        const celdaCurso = nuevaFila.insertCell();
+        celdaCurso.textContent = curso;
+
+        // Reto avanzado: columna "Acciones" con botón "Eliminar"
+        const celdaAcciones = nuevaFila.insertCell();
+        const btnEliminar = document.createElement('button');
+        btnEliminar.type = 'button';
+        btnEliminar.classList.add('btn-reset');
+        btnEliminar.textContent = 'Eliminar';
+        btnEliminar.addEventListener('click', function(e) {
+            e.target.closest('tr').remove();
+        });
+        celdaAcciones.appendChild(btnEliminar);
+    }
+
+    // Función para crear el formulario dinámicamente
+    function crearFormulario() {
+        const formulario = document.createElement('form');
+        const grid = document.createElement('div');
+        grid.classList.add('form-dinamico-grid');
+
+        // Campo Nombre
+        const nombreLabel = document.createElement('label');
+        nombreLabel.textContent = 'Nombre:';
+        nombreLabel.setAttribute('for', 'nombre');
+        const nombreInput = document.createElement('input');
+        nombreInput.type = 'text';
+        nombreInput.id = 'nombre';
+        nombreInput.placeholder = 'Ej: Laura Gómez';
+        nombreInput.required = true;
+
+        // Campo Edad
+        const edadLabel = document.createElement('label');
+        edadLabel.textContent = 'Edad:';
+        edadLabel.setAttribute('for', 'edad');
+        const edadInput = document.createElement('input');
+        edadInput.type = 'number';
+        edadInput.id = 'edad';
+        edadInput.min = '16';
+        edadInput.max = '99';
+        edadInput.placeholder = 'Ej: 20';
+        edadInput.required = true;
+
+        // Campo Curso
+        const cursoLabel = document.createElement('label');
+        cursoLabel.textContent = 'Curso:';
+        cursoLabel.setAttribute('for', 'curso');
+        const cursoInput = document.createElement('input');
+        cursoInput.type = 'text';
+        cursoInput.id = 'curso';
+        cursoInput.placeholder = 'Ej: 2.º DAW';
+        cursoInput.required = true;
+
+        // Botón submit
+        const contenedorBoton = document.createElement('div');
+        contenedorBoton.classList.add('form-dinamico-acciones');
+        const submitButton = document.createElement('button');
+        submitButton.textContent = 'Añadir Alumno a la Tabla';
+        submitButton.type = 'submit';
+        submitButton.classList.add('btn-secundario');
+        contenedorBoton.appendChild(submitButton);
+
+        // Ensamblar todo el formulario
+        grid.append(
+            nombreLabel, nombreInput,
+            edadLabel, edadInput,
+            cursoLabel, cursoInput,
+            contenedorBoton
+        );
+        formulario.appendChild(grid);
+
+        // Limpiar el contenedor antes de insertar el nuevo formulario
+        formContainer.replaceChildren(formulario);
+        nombreInput.focus();
+
+        // Escuchar el evento submit del formulario recién creado
+        formulario.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nombre = nombreInput.value.trim();
+            const edad = edadInput.value;
+            const curso = cursoInput.value.trim();
+
+            insertarAlumnoEnTabla(nombre, edad, curso);
+            formulario.reset();
+            nombreInput.focus();
+
+            mostrarLog(
+                'Envío de formulario interceptado (submit)',
+                'e.preventDefault() + tbody.insertRow() + insertCell() + reset()',
+                '1. <code>e.preventDefault()</code> evitó que la página se recargara.<br>' +
+                '2. Se creó una nueva fila <code>tr</code> con 3 celdas <code>td</code> para <strong>' + nombre + '</strong>.<br>' +
+                '3. <code>formulario.reset()</code> vació automáticamente todos los campos.'
+            );
+        });
+
+        mostrarLog(
+            'Formulario generado en tiempo de ejecución',
+            'createElement("form") + append + addEventListener("submit")',
+            'Se han fabricado 3 parejas de <code>label</code> + <code>input</code> con validación <code>required = true</code> y se ha activado su escucha de envío.'
+        );
+    }
+
+    // Botón 1: Crear formulario
+    addAlumnoBtn.addEventListener('click', function() {
+        crearFormulario();
+    });
+
+    // Botón 3: Prueba rápida de insertRow()
+    document.getElementById('btnDemoFila').addEventListener('click', function() {
+        const ejemplos = [
+            ['Carlos Ruiz', '21', '2.º DAW'],
+            ['Elena Martín', '19', '1.º DAW'],
+            ['Sofía Navarro', '22', '2.º DAW']
+        ];
+        const indice = tbodyAlumnos.rows.length % ejemplos.length;
+        const alumno = ejemplos[indice];
+
+        insertarAlumnoEnTabla(alumno[0], alumno[1], alumno[2]);
+
+        mostrarLog(
+            'Inserción directa en tabla HTML',
+            'tbody.insertRow() + fila.insertCell()',
+            'Se ha añadido la fila #' + tbodyAlumnos.rows.length + ' (<strong>' + alumno[0] + '</strong>) sin necesidad de crear etiquetas <code>tr</code> ni <code>td</code> manualmente.'
+        );
+    });
+
+    // Botón 4: Vaciar filas de la tabla
+    document.getElementById('btnVaciarTabla').addEventListener('click', function() {
+        tbodyAlumnos.replaceChildren();
+        mostrarLog(
+            'Limpieza del cuerpo de la tabla',
+            'tbody.replaceChildren()',
+            'Se han eliminado todas las filas <code>tr</code> del <code>tbody</code> manteniendo intacta la cabecera <code>thead</code>.'
+        );
+    });
+
+    // Reiniciar todo
+    document.getElementById('btnReset').addEventListener('click', function() {
+        tbodyAlumnos.replaceChildren();
+        formContainer.innerHTML = '<span style="color: #64748b; font-size: 0.84rem;">(El formulario aún no existe en el DOM. Pulsa "1. Crear formulario" para fabricarlo)</span>';
+        consoleBox.innerHTML = '<span class="log-title">// Escenario reiniciado a su estado inicial.</span>';
+    });
+</script>
+
+</body>
+</html>

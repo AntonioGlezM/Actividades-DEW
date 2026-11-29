@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulario Dinámico y Tabla</title>
+</head>
+<body>
+
+  <h1>Formulario Dinámico y Tabla de Alumnos</h1>
+
+  <!-- Contenedor para el formulario dinámico -->
+  <div id="form-container" class="form-container"></div>
+
+  <!-- Botón para solicitar la creación del formulario -->
+  <button id="addAlumnoBtn">Crea formulario</button>
+
+  <!-- Tabla destino donde se añadirán las filas -->
+  <table id="alumnosTable">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Edad</th>
+        <th>Curso</th>
+      </tr>
+    </thead>
+    <tbody><!-- Las filas se agregarán dinámicamente aquí --></tbody>
+  </table>
+
+  <script>
+    // ==================================================
+    // 0. REFERENCIAS AL DOM
+    // ==================================================
+    const formContainer = document.getElementById('form-container');
+    const addAlumnoBtn = document.getElementById('addAlumnoBtn');
+    const tbodyAlumnos = document.getElementById('alumnosTable').getElementsByTagName('tbody')[0];
+
+    // Cabecera "Acciones" para el reto opcional (se añade una sola vez, al cargar)
+    const filaCabecera = document.querySelector('#alumnosTable thead tr');
+    const thAcciones = document.createElement('th');
+    thAcciones.textContent = 'Acciones';
+    filaCabecera.appendChild(thAcciones);
+
+    // ==================================================
+    // 3. INSERTAR EL REGISTRO EN LA TABLA (insertRow/insertCell)
+    // ==================================================
+    function insertarAlumnoEnTabla(nombre, edad, curso) {
+      const nuevaFila = tbodyAlumnos.insertRow();
+
+      const celdaNombre = nuevaFila.insertCell();
+      celdaNombre.textContent = nombre;
+
+      const celdaEdad = nuevaFila.insertCell();
+      celdaEdad.textContent = edad + ' años';
+
+      const celdaCurso = nuevaFila.insertCell();
+      celdaCurso.textContent = curso;
+
+      // 6. RETO OPCIONAL: columna "Acciones" con botón "Eliminar"
+      const celdaAcciones = nuevaFila.insertCell();
+      const btnEliminar = document.createElement('button');
+      btnEliminar.type = 'button';
+      btnEliminar.textContent = 'Eliminar';
+      btnEliminar.addEventListener('click', function (e) {
+        e.target.closest('tr').remove();
+      });
+      celdaAcciones.appendChild(btnEliminar);
+    }
+
+    // ==================================================
+    // 1. CREAR EL FORMULARIO DINÁMICO (crearFormulario)
+    // ==================================================
+    function crearFormulario() {
+      const formulario = document.createElement('form');
+
+      // Campo Nombre
+      const nombreLabel = document.createElement('label');
+      nombreLabel.textContent = 'Nombre:';
+      nombreLabel.setAttribute('for', 'nombre');
+      const nombreInput = document.createElement('input');
+      nombreInput.type = 'text';
+      nombreInput.id = 'nombre';
+      nombreInput.required = true;
+
+      // Campo Edad
+      const edadLabel = document.createElement('label');
+      edadLabel.textContent = 'Edad:';
+      edadLabel.setAttribute('for', 'edad');
+      const edadInput = document.createElement('input');
+      edadInput.type = 'number';
+      edadInput.id = 'edad';
+      edadInput.required = true;
+
+      // Campo Curso
+      const cursoLabel = document.createElement('label');
+      cursoLabel.textContent = 'Curso:';
+      cursoLabel.setAttribute('for', 'curso');
+      const cursoInput = document.createElement('input');
+      cursoInput.type = 'text';
+      cursoInput.id = 'curso';
+      cursoInput.required = true;
+
+      // Botón submit
+      const submitButton = document.createElement('button');
+      submitButton.type = 'submit';
+      submitButton.textContent = 'Añadir Alumno a la Tabla';
+
+      // Ensamblar todo el formulario
+      formulario.append(
+        nombreLabel, nombreInput,
+        edadLabel, edadInput,
+        cursoLabel, cursoInput,
+        submitButton
+      );
+
+      // Vaciar el contenedor e insertar el formulario en un solo paso
+      formContainer.replaceChildren(formulario);
+      nombreInput.focus();
+
+      // ==================================================
+      // 2. ESCUCHAR EL ENVÍO DEL FORMULARIO (submit)
+      // ==================================================
+      formulario.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const nombre = nombreInput.value.trim();
+        const edad = edadInput.value;
+        const curso = cursoInput.value.trim();
+
+        insertarAlumnoEnTabla(nombre, edad, curso);
+
+        // ==================================================
+        // 4. VACIAR LOS CAMPOS (reset)
+        // ==================================================
+        formulario.reset();
+        nombreInput.focus();
+      });
+    }
+
+    // ==================================================
+    // 5. BOTÓN "CREA FORMULARIO" (addAlumnoBtn)
+    // ==================================================
+    addAlumnoBtn.addEventListener('click', function () {
+      crearFormulario();
+    });
+  </script>
+</body>
+</html>
