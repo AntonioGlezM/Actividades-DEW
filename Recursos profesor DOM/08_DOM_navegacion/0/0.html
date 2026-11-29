@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Navegación por el Árbol DOM / Traversing (DEW)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --border: #cbd5e1;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg);
+            color: #1e293b;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; }
+        header span { font-size: 0.9rem; opacity: 0.85; }
+        .grid-lab {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-lab { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 8px;
+            color: var(--primary);
+        }
+        /* Árbol DOM jerárquico */
+        .dom-sandbox {
+            border: 2px dashed #94a3b8;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .nivel-abuelo {
+            border: 2px solid #94a3b8;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 0.25s ease;
+        }
+        .nivel-padre {
+            border: 2px solid #cbd5e1;
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+            list-style: none;
+            transition: all 0.25s ease;
+        }
+        .nivel-hijo {
+            background: #e2e8f0;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 6px 0;
+            transition: all 0.25s ease;
+        }
+        .nodo-pivote {
+            background: #dbeafe;
+            border: 2px solid #2563eb;
+            color: #1e3a8a;
+            font-weight: bold;
+        }
+        .etiqueta-jerarquia {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: bold;
+            background: #334155;
+            color: #f8fafc;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+        /* Clases de resaltado al navegar */
+        .destino-navegacion {
+            background-color: #dcfce7 !important;
+            border: 2px solid #16a34a !important;
+            color: #14532d !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+        }
+        /* Tarjetas explicativas */
+        .metodo-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+        .metodo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .metodo-header code {
+            background: #e0e7ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.86rem;
+        }
+        .badge-return {
+            font-size: 0.76rem;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .metodo-desc {
+            font-size: 0.85rem;
+            color: #334155;
+            margin: 4px 0 8px 0;
+            line-height: 1.45;
+        }
+        .comparativa-box {
+            background: #f1f5f9;
+            border-left: 3px solid #2563eb;
+            padding: 8px 10px;
+            margin: 8px 0 10px 0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.45;
+        }
+        .grupo-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+        button:hover { background: #1d4ed8; }
+        button.btn-secundario {
+            background: #0f766e;
+        }
+        button.btn-secundario:hover { background: #115e59; }
+        button.btn-neutro {
+            background: #475569;
+        }
+        button.btn-neutro:hover { background: #334155; }
+        button.btn-reset {
+            background: #dc2626;
+        }
+        button.btn-reset:hover { background: #b91c1c; }
+        /* Inspector visual */
+        .console-box {
+            background: var(--code-bg);
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            min-height: 185px;
+            max-height: 310px;
+            overflow-y: auto;
+            font-size: 0.83rem;
+            line-height: 1.55;
+        }
+        .console-box .log-title { color: var(--code-text); font-weight: bold; }
+        .console-box .log-type { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Navegación por el Árbol DOM (DOM Traversing)</h1>
+        <span>Módulo DEW · 2.º DAW — Diferencias clave entre parentElement, closest, children y siblings</span>
+    </div>
+    <button id="btnReset" class="btn-reset">Restaurar DOM</button>
+</header>
+
+<div class="grid-lab">
+    <!-- COLUMNA IZQUIERDA: JERARQUÍA DOM + INSPECTOR -->
+    <div class="panel">
+        <h2>1. Árbol Jerárquico (Partiendo del nodo azul)</h2>
+        <div class="dom-sandbox" id="sandbox">
+            <section id="bloque-modulo" class="nivel-abuelo tarjeta-curso">
+                <span class="etiqueta-jerarquia">Nivel 1 (Abuelo): section#bloque-modulo.tarjeta-curso</span>
+
+                <ul id="lista-temas" class="nivel-padre">
+                    <span class="etiqueta-jerarquia">Nivel 2 (Padre directo): ul#lista-temas</span>
+
+                    <li class="nivel-hijo">Tema 1: Arquitectura Web (Hermano anterior)</li>
+                    <li id="item-activo" class="nivel-hijo nodo-pivote">Tema 2: Manipulación del DOM (Nivel 3 · NODO PIVOTE: #item-activo)</li>
+                    <li class="nivel-hijo">Tema 3: Gestión de Eventos (Hermano siguiente)</li>
+                    <li class="nivel-hijo">Tema 4: Peticiones Asíncronas (Último hijo)</li>
+                </ul>
+            </section>
+        </div>
+
+        <h2 style="margin-top: 20px;">2. Inspector de Ruta en el Árbol</h2>
+        <div class="console-box" id="visualConsole">
+            <span class="log-title">// Todas las pruebas parten de const actual = document.getElementById('item-activo'). Pulsa un botón de la derecha...</span>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: PROPIEDADES DE NAVEGACIÓN -->
+    <div class="panel">
+        <h2>3. Direcciones de Navegación en el DOM</h2>
+
+        <!-- 1. Subir hacia arriba: parentElement vs closest -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>parentElement</code> vs <code>closest(selector)</code>
+                <span class="badge-return">Hacia arriba (Ancestros)</span>
+            </div>
+            <p class="metodo-desc">
+                Ambos sirven para subir por el árbol DOM desde un nodo hijo, pero funcionan de manera muy distinta:
+            </p>
+            <div class="comparativa-box">
+                <strong>1. parentElement (Propiedad):</strong> Da <strong>1 único salto ciego</strong> hacia arriba. Devuelve siempre el padre inmediato sin importar qué etiqueta o clase tenga.<br>
+                <strong>2. closest('.selector') (Método):</strong> Escala <strong>todos los niveles necesarios</strong> hacia arriba hasta encontrar el primer ancestro que cumpla el selector CSS. Si no existe ninguno, devuelve <code>null</code>.
+            </div>
+            <div class="grupo-botones">
+                <button id="btnParent">1A. parentElement (1 salto)</button>
+                <button id="btnClosest" class="btn-secundario">1B. closest('.tarjeta-curso') (2 saltos)</button>
+                <button id="btnClosestNull" class="btn-neutro">1C. closest('.no-existe') (null)</button>
+            </div>
+        </div>
+
+        <!-- 2. Bajar hacia los hijos: children vs childNodes -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>lista.children</code> vs <code>lista.childNodes</code>
+                <span class="badge-return">Hacia abajo (Hijos)</span>
+            </div>
+            <p class="metodo-desc">
+                En el DOM no todo son etiquetas HTML: los saltos de línea, espacios de indentación y comentarios también son nodos del árbol.
+            </p>
+            <div class="comparativa-box">
+                <strong>1. children (HTMLCollection):</strong> Devuelve <strong>únicamente las etiquetas HTML hijas</strong> (elementos reales como <code>span</code> o <code>li</code>). Es la opción recomendada casi siempre en desarrollo web.<br>
+                <strong>2. childNodes (NodeList):</strong> Devuelve <strong>todos los nodos internos sin filtrar</strong>, incluyendo los nodos de texto invisibles (<code>#text</code>) creados por los saltos de línea del código HTML y los comentarios.
+            </div>
+            <div class="grupo-botones">
+                <button id="btnChildren">2A. Inspeccionar lista.children</button>
+                <button id="btnChildNodes" class="btn-secundario">2B. Desglosar lista.childNodes</button>
+            </div>
+        </div>
+
+        <!-- 3. Moverse entre hermanos -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>previousElementSibling</code> / <code>nextElementSibling</code>
+                <span class="badge-return">Horizontal (Hermanos)</span>
+            </div>
+            <p class="metodo-desc">
+                Permite saltar al elemento hermano inmediatamente anterior o posterior dentro del mismo contenedor padre, ignorando saltos de línea (a diferencia de <code>nextSibling</code>, que puede caer en un nodo <code>#text</code>).
+            </p>
+            <div class="grupo-botones">
+                <button id="btnPrev">3A. Hermano anterior</button>
+                <button id="btnNext" class="btn-secundario">3B. Hermano siguiente</button>
+            </div>
+        </div>
+
+        <!-- 4. Extremos de un contenedor -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>firstElementChild</code> / <code>lastElementChild</code>
+                <span class="badge-return">Extremos del padre</span>
+            </div>
+            <p class="metodo-desc">
+                Acceso directo al primer o último elemento HTML hijo de <code>ul#lista-temas</code> sin tener que calcular índices con <code>children.length - 1</code>.
+            </p>
+            <div class="grupo-botones">
+                <button id="btnFirst">4A. Primer hijo (firstElementChild)</button>
+                <button id="btnLast" class="btn-secundario">4B. Último hijo (lastElementChild)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('visualConsole');
+    const sandboxInitialHTML = document.getElementById('sandbox').innerHTML;
+
+    function limpiarResaltados() {
+        const marcados = document.querySelectorAll('.destino-navegacion');
+        marcados.forEach(function(el) {
+            el.classList.remove('destino-navegacion');
+        });
+    }
+
+    function mostrarRuta(instruccion, nodoDestino, explicacion) {
+        consoleBox.innerHTML =
+            '<div><span class="log-title">> Navegación ejecutada:</span> ' + instruccion + '</div>' +
+            '<div><span class="log-type">> Resultado obtenido:</span> ' + nodoDestino + '</div>' +
+            '<hr style="border-color: #334155;">' +
+            '<div>' + explicacion + '</div>';
+    }
+
+    // 1A. parentElement (1 único salto hacia arriba)
+    document.getElementById('btnParent').addEventListener('click', function() {
+        limpiarResaltados();
+        const actual = document.getElementById('item-activo');
+        const padre = actual.parentElement;
+        padre.classList.add('destino-navegacion');
+
+        mostrarRuta(
+            'actual.parentElement',
+            'Nivel 2 -> ' + padre.tagName.toLowerCase() + '#' + padre.id,
+            '<strong>Salto fijo de 1 nivel:</strong> Del <code>li</code> hemos pasado obligatoriamente a su contenedor inmediato (<code>ul#lista-temas</code>). No admite filtros ni selectores CSS.'
+        );
+    });
+
+    // 1B. closest() (Búsqueda inteligente hacia arriba por selector CSS)
+    document.getElementById('btnClosest').addEventListener('click', function() {
+        limpiarResaltados();
+        const actual = document.getElementById('item-activo');
+        const ancestro = actual.closest('.tarjeta-curso');
+        ancestro.classList.add('destino-navegacion');
+
+        mostrarRuta(
+            "actual.closest('.tarjeta-curso')",
+            'Nivel 1 -> ' + ancestro.tagName.toLowerCase() + '#' + ancestro.id + '.tarjeta-curso',
+            '<strong>Búsqueda ascendente por selector:</strong> <code>closest()</code> ha evaluado el propio <code>li</code> (no coincide), ha subido al <code>ul</code> (no coincide) y ha seguido subiendo hasta encontrar <code>section.tarjeta-curso</code>.'
+        );
+    });
+
+    // 1C. closest() cuando ningún ancestro coincide
+    document.getElementById('btnClosestNull').addEventListener('click', function() {
+        limpiarResaltados();
+        const actual = document.getElementById('item-activo');
+        const resultado = actual.closest('.no-existe');
+
+        mostrarRuta(
+            "actual.closest('.no-existe')",
+            String(resultado) + ' (Ningún ancestro coincide)',
+            '<code>closest()</code> recorre toda la cadena de padres hasta la raíz <code>html</code>. Al no encontrar ninguna etiqueta con <code>.no-existe</code>, devuelve <strong>null</strong> de forma segura sin lanzar error.'
+        );
+    });
+
+    // 2A. lista.children (Solo etiquetas HTML)
+    document.getElementById('btnChildren').addEventListener('click', function() {
+        limpiarResaltados();
+        const lista = document.getElementById('lista-temas');
+        const hijosEtiqueta = lista.children;
+        const nombresEtiquetas = [];
+
+        for (let i = 0; i < hijosEtiqueta.length; i++) {
+            const hijo = hijosEtiqueta[i];
+            nombresEtiquetas.push('[' + i + '] ' + hijo.tagName.toLowerCase());
+            if (hijo.tagName === 'LI') {
+                hijo.classList.add('destino-navegacion');
+            }
+        }
+
+        mostrarRuta(
+            'lista.children',
+            'HTMLCollection (longitud: ' + hijosEtiqueta.length + ' elementos)',
+            'Solo contiene etiquetas HTML reales: <strong>' + nombresEtiquetas.join(' | ') + '</strong>.<br>' +
+            'Por eso <code>lista.children[0]</code> apunta directamente a la primera etiqueta hija sin verse afectado por los saltos de línea del archivo.'
+        );
+    });
+
+    // 2B. lista.childNodes (Todos los nodos, incluyendo #text)
+    document.getElementById('btnChildNodes').addEventListener('click', function() {
+        limpiarResaltados();
+        const lista = document.getElementById('lista-temas');
+        const todosLosNodos = lista.childNodes;
+        const detalleNodos = [];
+
+        for (let i = 0; i < todosLosNodos.length; i++) {
+            const nodo = todosLosNodos[i];
+            if (nodo.nodeType === 3) {
+                detalleNodos.push('[' + i + '] #text (salto de línea / espacios)');
+            } else {
+                detalleNodos.push('[' + i + '] Etiqueta ' + nodo.nodeName.toLowerCase());
+            }
+        }
+
+        mostrarRuta(
+            'lista.childNodes',
+            'NodeList (longitud: ' + todosLosNodos.length + ' nodos totales)',
+            'Observa por qué devuelve <strong>' + todosLosNodos.length + '</strong> en vez de ' + lista.children.length + ':<br>' +
+            detalleNodos.join('<br>')
+        );
+    });
+
+    // 3A. previousElementSibling
+    document.getElementById('btnPrev').addEventListener('click', function() {
+        limpiarResaltados();
+        const actual = document.getElementById('item-activo');
+        const anterior = actual.previousElementSibling;
+
+        if (anterior && anterior.tagName === 'LI') {
+            anterior.classList.add('destino-navegacion');
+            mostrarRuta(
+                'actual.previousElementSibling',
+                '"' + anterior.textContent + '"',
+                'Hemos retrocedido al hermano inmediatamente anterior dentro de <code>#lista-temas</code>.'
+            );
+        }
+    });
+
+    // 3B. nextElementSibling
+    document.getElementById('btnNext').addEventListener('click', function() {
+        limpiarResaltados();
+        const actual = document.getElementById('item-activo');
+        const siguiente = actual.nextElementSibling;
+
+        if (siguiente) {
+            siguiente.classList.add('destino-navegacion');
+            mostrarRuta(
+                'actual.nextElementSibling',
+                '"' + siguiente.textContent + '"',
+                'Hemos avanzado al hermano inmediatamente posterior. Si no hubiera más hermanos detrás, devolvería <code>null</code>.'
+            );
+        }
+    });
+
+    // 4A. firstElementChild
+    document.getElementById('btnFirst').addEventListener('click', function() {
+        limpiarResaltados();
+        const lista = document.getElementById('lista-temas');
+        const primero = lista.firstElementChild;
+        primero.classList.add('destino-navegacion');
+
+        mostrarRuta(
+            'lista.firstElementChild',
+            'Etiqueta ' + primero.tagName.toLowerCase() + ': "' + primero.textContent + '"',
+            'Accede directamente al primer elemento HTML hijo dentro de <code>#lista-temas</code> (ignorando el nodo <code>#text</code> inicial).'
+        );
+    });
+
+    // 4B. lastElementChild
+    document.getElementById('btnLast').addEventListener('click', function() {
+        limpiarResaltados();
+        const lista = document.getElementById('lista-temas');
+        const ultimo = lista.lastElementChild;
+        ultimo.classList.add('destino-navegacion');
+
+        mostrarRuta(
+            'lista.lastElementChild',
+            'Etiqueta ' + ultimo.tagName.toLowerCase() + ': "' + ultimo.textContent + '"',
+            'Accede directamente al último elemento HTML hijo dentro de <code>#lista-temas</code> (ignorando el nodo <code>#text</code> final).'
+        );
+    });
+
+    // Restaurar estado inicial
+    document.getElementById('btnReset').addEventListener('click', function() {
+        document.getElementById('sandbox').innerHTML = sandboxInitialHTML;
+        consoleBox.innerHTML = '<span class="log-title">// DOM restaurado a su estado original.</span>';
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>13 - Creación y Ensamblaje de Elementos en el DOM (DEW)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --border: #cbd5e1;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg);
+            color: #1e293b;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; }
+        header span { font-size: 0.9rem; opacity: 0.85; }
+        .grid-lab {
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr;
+            gap: 20px;
+        }
+        @media (max-width: 950px) {
+            .grid-lab { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 8px;
+            color: var(--primary);
+        }
+        /* Zona DOM de pruebas */
+        .dom-sandbox {
+            border: 2px dashed #94a3b8;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+            min-height: 220px;
+        }
+        .etiqueta-info {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #334155;
+            color: #f8fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        #lienzo-dom {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .item-simple {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            border-left: 4px solid #0284c7;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #0c4a6e;
+        }
+        .tarjeta-compuesta {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #16a34a;
+            border-radius: 6px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .tarjeta-compuesta h4 {
+            margin: 0 0 4px 0;
+            color: #14532d;
+            font-size: 0.95rem;
+        }
+        .tarjeta-compuesta p {
+            margin: 0 0 8px 0;
+            font-size: 0.84rem;
+            color: #475569;
+        }
+        .badge-fragment {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        /* Flujo de 3 pasos */
+        .pasos-flujo {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 14px;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+        /* Tarjetas explicativas */
+        .metodo-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+        .metodo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .metodo-header code {
+            background: #e0e7ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .badge-return {
+            font-size: 0.76rem;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .metodo-desc {
+            font-size: 0.85rem;
+            color: #334155;
+            margin: 4px 0 8px 0;
+            line-height: 1.45;
+        }
+        .comparativa-box {
+            background: #f1f5f9;
+            border-left: 3px solid #2563eb;
+            padding: 8px 10px;
+            margin: 8px 0 10px 0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.48;
+        }
+        .grupo-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+        button:hover { background: #1d4ed8; }
+        button.btn-secundario {
+            background: #0f766e;
+        }
+        button.btn-secundario:hover { background: #115e59; }
+        button.btn-alerta {
+            background: #d97706;
+        }
+        button.btn-alerta:hover { background: #b45309; }
+        button.btn-neutro {
+            background: #475569;
+        }
+        button.btn-neutro:hover { background: #334155; }
+        button.btn-reset {
+            background: #dc2626;
+        }
+        button.btn-reset:hover { background: #b91c1c; }
+        /* Inspector visual */
+        .console-box {
+            background: var(--code-bg);
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            min-height: 165px;
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+        .console-box .log-title { color: var(--code-text); font-weight: bold; }
+        .console-box .log-type { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Nivel 13: Creación y Ensamblaje de Elementos en el DOM</h1>
+        <span>Módulo DEW · 2.º DAW — Cómo fabricar, unir y borrar etiquetas desde JavaScript</span>
+    </div>
+    <button id="btnReset" class="btn-reset">Limpiar Lienzo</button>
+</header>
+
+<div class="grid-lab">
+    <!-- COLUMNA IZQUIERDA: LIENZO DE CREACIÓN + FLUJO + INSPECTOR -->
+    <div class="panel">
+        <h2>1. Lienzo donde aparecerán tus elementos</h2>
+        <div class="dom-sandbox" id="sandbox">
+            <span class="etiqueta-info">Caja destino: div#lienzo-dom (empieza vacía)</span>
+            <div id="lienzo-dom"></div>
+        </div>
+
+        <div class="pasos-flujo">
+            <strong>La regla de los 3 pasos para crear cualquier etiqueta en JS:</strong><br>
+            <strong>Paso 1 (Crear):</strong> <code>const caja = document.createElement('div')</code> fabrica la etiqueta en la memoria del navegador. Todavía <strong>no se ve</strong> en la pantalla.<br>
+            <strong>Paso 2 (Decorar):</strong> Le pones texto (<code>textContent</code>), clases (<code>classList</code>) o atributos antes de enseñarla.<br>
+            <strong>Paso 3 (Pegar en la página):</strong> Con <code>lienzo.append(caja)</code> la metes dentro de una etiqueta que ya exista en el HTML para que aparezca en pantalla.
+        </div>
+
+        <h2 style="margin-top: 18px;">2. Explicación en vivo de lo que acaba de pasar</h2>
+        <div class="console-box" id="visualConsole">
+            <span class="log-title">// Pulsa los botones de la derecha para ver paso a paso cómo se construyen los elementos...</span>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: TÉCNICAS DE CREACIÓN -->
+    <div class="panel">
+        <h2>3. Formas de crear y borrar elementos</h2>
+
+        <!-- 1. Nodo simple: createElement + createTextNode -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>createElement()</code> + Texto
+                <span class="badge-return">1. Elemento sencillo</span>
+            </div>
+            <p class="metodo-desc">
+                Crea una etiqueta HTML nueva y le mete texto dentro. Es 100% seguro porque nunca interpreta código HTML malicioso: todo lo que escribas se muestra como texto normal.
+            </p>
+            <div class="comparativa-box">
+                <strong>¿Qué diferencia hay entre 1A y 1B?</strong><br>
+                • <strong>createTextNode('hola'):</strong> Forma clásica en 2 pasos (primero creas un paquete de texto aparte y luego lo metes dentro de la etiqueta con <code>appendChild</code>).<br>
+                • <strong>textContent = 'hola':</strong> Forma moderna y rápida en 1 sola línea. Es la que usarás el 95% de las veces.
+            </div>
+            <div class="grupo-botones">
+                <button id="btnSimpleTextNode">1A. Forma clásica (createTextNode)</button>
+                <button id="btnSimpleTextContent" class="btn-secundario">1B. Forma rápida (textContent)</button>
+            </div>
+        </div>
+
+        <!-- 2. Estructura compuesta (Árbol de nodos) -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>Unir varias piezas (Como piezas de Lego)</code>
+                <span class="badge-return">2. Tarjeta completa</span>
+            </div>
+            <p class="metodo-desc">
+                Si quieres crear una tarjeta con título, párrafo y botón de borrar, no hace falta escribir cadenas largas de texto con <code>innerHTML</code>. Creas cada pieza por separado y las metes dentro de la tarjeta.
+            </p>
+            <div class="comparativa-box">
+                <strong>¿Por qué es mejor así?</strong> Porque al crear el botón con <code>createElement('button')</code>, puedes programar su <code>addEventListener('click', ...)</code> directamente antes de dibujarlo en pantalla.
+            </div>
+            <button id="btnCompuesto">2. Crear tarjeta completa con su propio botón</button>
+        </div>
+
+        <!-- 3. DocumentFragment para rendimiento -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>document.createDocumentFragment()</code>
+                <span class="badge-return">3. Varios elementos a la vez</span>
+            </div>
+            <p class="metodo-desc">
+                Imagina que tienes que pintar 50 productos de una tienda. Si los metes uno por uno en la página dentro de un bucle <code>for</code>, el navegador tiene que redibujar la pantalla 50 veces seguidas.
+            </p>
+            <div class="comparativa-box">
+                <strong>Piensa en ello como una bandeja de camarero:</strong> En vez de llevar los platos de uno en uno a la mesa, los vas poniendo todos en la bandeja (<code>fragmento</code>) y al final los bajas todos a la vez con un solo viaje (<code>lienzo.appendChild(fragmento)</code>).
+            </div>
+            <button id="btnFragment" class="btn-alerta">3. Crear 5 etiquetas de golpe con bandeja (Fragment)</button>
+        </div>
+
+        <!-- 4. Eliminación de nodos creados -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>elemento.remove()</code> y <code>replaceChildren()</code>
+                <span class="badge-return">4. Borrar elementos</span>
+            </div>
+            <p class="metodo-desc">
+                Así es como quitamos de la pantalla los elementos que ya no queremos mostrar:
+            </p>
+            <div class="grupo-botones">
+                <button id="btnBorrarUltimo" class="btn-neutro">4A. Borrar solo el último (remove)</button>
+                <button id="btnVaciarTodo" class="btn-reset">4B. Vaciar toda la caja (replaceChildren)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('visualConsole');
+    const lienzo = document.getElementById('lienzo-dom');
+    let contadorElementos = 1;
+
+    function mostrarLog(tecnica, detalleDOM, explicacion) {
+        consoleBox.innerHTML =
+            '<div><span class="log-title">> Qué acabas de ejecutar:</span> ' + tecnica + '</div>' +
+            '<div><span class="log-type">> Qué ha pasado en la caja:</span> ' + detalleDOM + ' (Ahora tiene ' + lienzo.children.length + ' elementos dentro)</div>' +
+            '<hr style="border-color: #334155;">' +
+            '<div>' + explicacion + '</div>';
+    }
+
+    // 1A. Crear nodo simple con createTextNode
+    document.getElementById('btnSimpleTextNode').addEventListener('click', function() {
+        const div = document.createElement('div');
+        div.classList.add('item-simple');
+
+        const nodoTexto = document.createTextNode('Elemento #' + contadorElementos + ' creado en 2 pasos (createElement + createTextNode)');
+        div.appendChild(nodoTexto);
+
+        lienzo.appendChild(div);
+        contadorElementos = contadorElementos + 1;
+
+        mostrarLog(
+            'createElement("div") + createTextNode(...)',
+            'Caja azul añadida',
+            'Primero fabricamos la etiqueta <code>div</code> vacía, luego fabricamos el texto por separado con <code>createTextNode</code>, metimos el texto dentro del <code>div</code> y por último pegamos todo en la pantalla.'
+        );
+    });
+
+    // 1B. Crear nodo simple con textContent
+    document.getElementById('btnSimpleTextContent').addEventListener('click', function() {
+        const p = document.createElement('p');
+        p.classList.add('item-simple');
+        p.style.margin = '0';
+        p.textContent = 'Elemento #' + contadorElementos + ' creado en 1 paso rápido (textContent)';
+
+        lienzo.append(p);
+        contadorElementos = contadorElementos + 1;
+
+        mostrarLog(
+            'createElement("p") + p.textContent',
+            'Párrafo azul añadido',
+            'Mucho más cómodo: creas la etiqueta <code>p</code>, le escribes el texto directamente con <code>textContent</code> y la pegas en el lienzo con <code>append()</code>.'
+        );
+    });
+
+    // 2. Crear estructura compuesta (Tarjeta con varios hijos y evento propio)
+    document.getElementById('btnCompuesto').addEventListener('click', function() {
+        const idActual = contadorElementos;
+        contadorElementos = contadorElementos + 1;
+
+        // Paso 1: Fabricamos las 4 piezas sueltas
+        const article = document.createElement('article');
+        article.classList.add('tarjeta-compuesta');
+        article.dataset.registro = idActual;
+
+        const titulo = document.createElement('h4');
+        titulo.textContent = 'Tarjeta #' + idActual;
+
+        const descripcion = document.createElement('p');
+        descripcion.textContent = 'Esta tarjeta tiene dentro un título (h4), un texto (p) y un botón que funciona por sí solo.';
+
+        const botonEliminar = document.createElement('button');
+        botonEliminar.textContent = 'Borrar esta tarjeta';
+        botonEliminar.classList.add('btn-reset');
+        botonEliminar.style.fontSize = '0.76rem';
+        botonEliminar.style.padding = '4px 9px';
+
+        // Le damos vida al botón antes incluso de que aparezca en pantalla
+        botonEliminar.addEventListener('click', function() {
+            article.remove();
+            mostrarLog(
+                'article.remove()',
+                'Tarjeta #' + idActual + ' borrada',
+                'Al pulsar su propio botón, la tarjeta se ha eliminado a sí misma de la página.'
+            );
+        });
+
+        // Paso 2: Juntamos todas las piezas dentro de la tarjeta
+        article.append(titulo, descripcion, botonEliminar);
+
+        // Paso 3: Pegamos la tarjeta ya terminada en la página
+        lienzo.append(article);
+
+        mostrarLog(
+            'article.append(titulo, descripcion, botonEliminar)',
+            'Tarjeta completa #' + idActual + ' añadida',
+            'Hemos montado todas las piezas en memoria (como un Lego) y al final hemos pegado la tarjeta entera de una sola vez en el lienzo.'
+        );
+    });
+
+    // 3. DocumentFragment para inserción masiva eficiente
+    document.getElementById('btnFragment').addEventListener('click', function() {
+        // Preparamos la "bandeja" vacía
+        const bandeja = document.createDocumentFragment();
+        const fila = document.createElement('div');
+
+        for (let i = 1; i <= 5; i++) {
+            const etiqueta = document.createElement('span');
+            etiqueta.classList.add('badge-fragment');
+            etiqueta.textContent = 'Etiqueta #' + contadorElementos;
+            contadorElementos = contadorElementos + 1;
+            // Ponemos cada etiqueta en la bandeja, NO en la página todavía
+            bandeja.appendChild(etiqueta);
+        }
+
+        const enBandejaAntes = bandeja.childNodes.length;
+        // Volcamos toda la bandeja de golpe
+        fila.appendChild(bandeja);
+        lienzo.appendChild(fila);
+        const enBandejaDespues = bandeja.childNodes.length;
+
+        mostrarLog(
+            'document.createDocumentFragment()',
+            '5 etiquetas añadidas de golpe',
+            'Pusimos <strong>' + enBandejaAntes + ' etiquetas</strong> en la bandeja invisible. Al volcarla en la página, todas pasaron al HTML de golpe y la bandeja quedó vacía (<strong>' + enBandejaDespues + '</strong> elementos).'
+        );
+    });
+
+    // 4A. Eliminar el último elemento con .remove()
+    document.getElementById('btnBorrarUltimo').addEventListener('click', function() {
+        const ultimo = lienzo.lastElementChild;
+
+        if (!ultimo) {
+            mostrarLog(
+                'ultimo.remove()',
+                'La caja ya está vacía',
+                'No queda ningún elemento dentro del lienzo para poder borrarlo.'
+            );
+            return;
+        }
+
+        const etiquetaEliminada = ultimo.tagName.toLowerCase();
+        ultimo.remove();
+
+        mostrarLog(
+            'lienzo.lastElementChild.remove()',
+            'Borrado el último elemento (' + etiquetaEliminada + ')',
+            'Buscamos el último hijo con <code>lastElementChild</code> y lo eliminamos directamente llamando a <code>.remove()</code>.'
+        );
+    });
+
+    // 4B. Vaciar todo el contenedor con replaceChildren()
+    document.getElementById('btnVaciarTodo').addEventListener('click', function() {
+        lienzo.replaceChildren();
+        mostrarLog(
+            'lienzo.replaceChildren()',
+            'Caja vaciada por completo',
+            'Cuando llamas a <code>replaceChildren()</code> sin pasarle nada dentro, borra todos los hijos de golpe de forma limpia y rápida.'
+        );
+    });
+
+    // Reiniciar
+    document.getElementById('btnReset').addEventListener('click', function() {
+        lienzo.replaceChildren();
+        contadorElementos = 1;
+        consoleBox.innerHTML = '<span class="log-title">// Lienzo limpio y contador reiniciado a 1.</span>';
+    });
+</script>
+
+</body>
+</html>

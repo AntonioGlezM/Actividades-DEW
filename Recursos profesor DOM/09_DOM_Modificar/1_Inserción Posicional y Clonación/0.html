@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12 - Inserción Posicional y Clonación de Nodos (DEW)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --border: #cbd5e1;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg);
+            color: #1e293b;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; }
+        header span { font-size: 0.9rem; opacity: 0.85; }
+        .grid-lab {
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr;
+            gap: 20px;
+        }
+        @media (max-width: 950px) {
+            .grid-lab { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 8px;
+            color: var(--primary);
+        }
+        /* Zona DOM de pruebas */
+        .dom-sandbox {
+            border: 2px dashed #94a3b8;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .etiqueta-info {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #334155;
+            color: #f8fafc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        #contenedor {
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        #contenedor p {
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            border-left: 4px solid #64748b;
+            font-size: 0.9rem;
+        }
+        .highlight-nuevo {
+            background-color: #fef08a !important;
+            border-left: 4px solid #eab308 !important;
+            border: 1px solid #ca8a04;
+            color: #713f12;
+            font-weight: 600;
+        }
+        .highlight-movido {
+            background-color: #fee2e2 !important;
+            border-left: 4px solid #dc2626 !important;
+            border: 1px solid #ef4444;
+            color: #7f1d1d;
+            font-weight: 600;
+        }
+        .highlight-vacio {
+            background-color: #e0f2fe !important;
+            border-left: 4px solid #0284c7 !important;
+            border: 1px dashed #0284c7;
+            color: #0369a1;
+            font-style: italic;
+        }
+        /* Mapa visual de posiciones */
+        .mapa-posiciones {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 14px;
+            font-size: 0.83rem;
+            line-height: 1.5;
+        }
+        .mapa-posiciones strong { color: #0f172a; }
+        /* Tarjetas explicativas */
+        .metodo-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+        .metodo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .metodo-header code {
+            background: #e0e7ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .badge-return {
+            font-size: 0.76rem;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .metodo-desc {
+            font-size: 0.85rem;
+            color: #334155;
+            margin: 4px 0 8px 0;
+            line-height: 1.45;
+        }
+        .comparativa-box {
+            background: #f1f5f9;
+            border-left: 3px solid #2563eb;
+            padding: 8px 10px;
+            margin: 8px 0 10px 0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.48;
+        }
+        .grupo-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+        button:hover { background: #1d4ed8; }
+        button.btn-secundario {
+            background: #0f766e;
+        }
+        button.btn-secundario:hover { background: #115e59; }
+        button.btn-alerta {
+            background: #d97706;
+        }
+        button.btn-alerta:hover { background: #b45309; }
+        button.btn-neutro {
+            background: #475569;
+        }
+        button.btn-neutro:hover { background: #334155; }
+        button.btn-reset {
+            background: #dc2626;
+        }
+        button.btn-reset:hover { background: #b91c1c; }
+        /* Inspector visual */
+        .console-box {
+            background: var(--code-bg);
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            min-height: 175px;
+            max-height: 290px;
+            overflow-y: auto;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+        .console-box .log-title { color: var(--code-text); font-weight: bold; }
+        .console-box .log-type { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Nivel 12: Inserción Posicional y Clonación de Nodos</h1>
+        <span>Módulo DEW · 2.º DAW — prepend, append, insertBefore, after y cloneNode(true/false)</span>
+    </div>
+    <button id="btnReset" class="btn-reset">Restaurar DOM</button>
+</header>
+
+<div class="grid-lab">
+    <!-- COLUMNA IZQUIERDA: CONTENEDOR DE PRUEBAS + MAPA + INSPECTOR -->
+    <div class="panel">
+        <h2>1. Escenario HTML (Contenedor de Párrafos)</h2>
+        <div class="dom-sandbox" id="sandbox">
+            <span class="etiqueta-info">Contenedor padre: div#contenedor</span>
+            <div id="contenedor">
+                <p id="parrafo1">Primer párrafo (#parrafo1)</p>
+                <p id="parrafo2">Segundo párrafo (#parrafo2)</p>
+                <p id="parrafo3">Tercer párrafo (#parrafo3)</p>
+            </div>
+        </div>
+
+        <div class="mapa-posiciones">
+            <strong>Regla de oro para no confundir quién llama al método:</strong><br>
+            • Si el método actúa sobre los extremos del <strong>PADRE</strong>: <code>contenedor.prepend(nuevo)</code> o <code>contenedor.append(nuevo)</code>.<br>
+            • Si el método clásico necesita padre + hijo de referencia: <code>contenedor.insertBefore(nuevo, parrafo1)</code>.<br>
+            • Si el método moderno actúa respecto a un <strong>HERMANO</strong>: <code>parrafo2.before(nuevo)</code> o <code>parrafo2.after(nuevo)</code>.
+        </div>
+
+        <h2 style="margin-top: 18px;">2. Inspector de Operaciones en el Árbol</h2>
+        <div class="console-box" id="visualConsole">
+            <span class="log-title">// Pulsa cualquiera de los botones de la derecha para observar el comportamiento exacto en memoria y en el árbol DOM...</span>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: MÉTODOS DE INSERCIÓN Y CLONACIÓN -->
+    <div class="panel">
+        <h2>3. Métodos de Inserción y Clonación Explicados</h2>
+
+        <!-- 1. Extremos: prepend y append -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>contenedor.prepend()</code> y <code>contenedor.append()</code>
+                <span class="badge-return">Se llaman sobre el PADRE</span>
+            </div>
+            <p class="metodo-desc">
+                Permiten añadir nodos al principio o al final de un elemento contenedor sin necesidad de conocer cuáles son sus hijos actuales:
+            </p>
+            <div class="comparativa-box">
+                <strong>contenedor.prepend(nuevo):</strong> Coloca el nodo como <strong>primer hijo</strong> (justo después de la etiqueta de apertura del padre).<br>
+                <strong>contenedor.append(nuevo):</strong> Coloca el nodo como <strong>último hijo</strong> (justo antes de la etiqueta de cierre del padre). A diferencia del antiguo <code>appendChild()</code>, admite también cadenas de texto y varios nodos a la vez.
+            </div>
+            <div class="grupo-botones">
+                <button id="btnPrepend">1A. Inicio (prepend)</button>
+                <button id="btnAppend" class="btn-secundario">1B. Final (append)</button>
+            </div>
+        </div>
+
+        <!-- 2. Posición relativa: insertBefore y after -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>insertBefore()</code> vs <code>before()</code> / <code>after()</code>
+                <span class="badge-return">Posición exacta</span>
+            </div>
+            <p class="metodo-desc">
+                Sirven para insertar un elemento en una posición intermedia tomando como guía un nodo hermano ya existente:
+            </p>
+            <div class="comparativa-box">
+                <strong>padre.insertBefore(nuevo, referencia):</strong> Sintaxis clásica (requiere 2 parámetros). Inserta <code>nuevo</code> delante de <code>referencia</code>. Si el segundo parámetro es <code>null</code>, lo inserta al final.<br>
+                <strong>hermano.after(nuevo) / hermano.before(nuevo):</strong> Sintaxis moderna (1 parámetro). Se invoca directamente sobre el nodo de referencia sin tener que acceder al contenedor padre.
+            </div>
+            <div class="grupo-botones">
+                <button id="btnInsertBefore">2A. Antes de #parrafo1 (insertBefore)</button>
+                <button id="btnAfter" class="btn-secundario">2B. Tras #parrafo2 (after)</button>
+                <button id="btnInsertNull" class="btn-neutro">2C. insertBefore(..., null)</button>
+            </div>
+        </div>
+
+        <!-- 3. Referencia única vs cloneNode(true) y cloneNode(false) -->
+        <div class="metodo-card">
+            <div class="metodo-header">
+                <code>cloneNode(true)</code> vs <code>cloneNode(false)</code>
+                <span class="badge-return">Memoria vs Clonación</span>
+            </div>
+            <p class="metodo-desc">
+                Un nodo creado con <code>document.createElement()</code> es una <strong>referencia única en memoria</strong>: un mismo nodo no puede existir en dos posiciones del DOM simultáneamente.
+            </p>
+            <div class="comparativa-box">
+                <strong>1. Sin clonar (Mover):</strong> Si reutilizas la misma variable de nodo en otro punto del DOM, el navegador <strong>lo arranca de su posición anterior</strong> y lo traslada a la nueva.<br>
+                <strong>2. cloneNode(true) (Clonación profunda):</strong> Crea un duplicado independiente copiando la etiqueta, sus atributos y <strong>todo su contenido interior</strong> (texto e hijos).<br>
+                <strong>3. cloneNode(false) (Clonación superficial):</strong> Copia únicamente la etiqueta exterior (<code>p</code>) y sus clases, pero <strong>vacía por dentro</strong> (sin texto ni hijos).
+            </div>
+            <div class="grupo-botones">
+                <button id="btnSinClonar" class="btn-alerta">3A. Mover nodo único (Sin clonar)</button>
+                <button id="btnConClonarTrue" class="btn-secundario">3B. cloneNode(true)</button>
+                <button id="btnConClonarFalse" class="btn-neutro">3C. cloneNode(false)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('visualConsole');
+    const sandbox = document.getElementById('sandbox');
+    const sandboxInitialHTML = sandbox.innerHTML;
+    let contadorCreados = 1;
+
+    // Nodo plantilla creado UNA sola vez fuera de los listeners
+    const nodoPlantilla = document.createElement('p');
+    nodoPlantilla.textContent = 'NODO ÚNICO EN MEMORIA (si no me clonas, salto de sitio)';
+    nodoPlantilla.classList.add('highlight-movido');
+    let estaArriba = false;
+
+    function mostrarLog(metodo, ubicacion, explicacion) {
+        consoleBox.innerHTML =
+            '<div><span class="log-title">> Instrucción ejecutada:</span> ' + metodo + '</div>' +
+            '<div><span class="log-type">> Resultado en el árbol:</span> ' + ubicacion + '</div>' +
+            '<hr style="border-color: #334155;">' +
+            '<div>' + explicacion + '</div>';
+    }
+
+    // 1A. prepend() -> Primer hijo del contenedor
+    document.getElementById('btnPrepend').addEventListener('click', function(event) {
+        event.preventDefault();
+        const contenedor = document.getElementById('contenedor');
+        const nuevo = document.createElement('p');
+        nuevo.textContent = 'Párrafo #' + contadorCreados + ' insertado al principio con contenedor.prepend()';
+        nuevo.classList.add('highlight-nuevo');
+        contadorCreados = contadorCreados + 1;
+
+        contenedor.prepend(nuevo);
+
+        mostrarLog(
+            'contenedor.prepend(nuevo)',
+            'Primer hijo de #contenedor',
+            'Se ha creado un nodo nuevo dentro del evento y se ha insertado como <strong>primer elemento hijo</strong> de <code>#contenedor</code>.'
+        );
+    });
+
+    // 1B. append() -> Último hijo del contenedor
+    document.getElementById('btnAppend').addEventListener('click', function(event) {
+        event.preventDefault();
+        const contenedor = document.getElementById('contenedor');
+        const nuevo = document.createElement('p');
+        nuevo.textContent = 'Párrafo #' + contadorCreados + ' insertado al final con contenedor.append()';
+        nuevo.classList.add('highlight-nuevo');
+        contadorCreados = contadorCreados + 1;
+
+        contenedor.append(nuevo);
+
+        mostrarLog(
+            'contenedor.append(nuevo)',
+            'Último hijo de #contenedor',
+            'Se ha creado un nodo nuevo dentro del evento y se ha añadido como <strong>último elemento hijo</strong> de <code>#contenedor</code>.'
+        );
+    });
+
+    // 2A. insertBefore() -> Antes de #parrafo1
+    document.getElementById('btnInsertBefore').addEventListener('click', function(event) {
+        event.preventDefault();
+        const contenedor = document.getElementById('contenedor');
+        const parrafo1 = document.getElementById('parrafo1');
+
+        const nuevo = document.createElement('p');
+        nuevo.textContent = 'Párrafo #' + contadorCreados + ' insertado con insertBefore(nuevo, parrafo1)';
+        nuevo.classList.add('highlight-nuevo');
+        contadorCreados = contadorCreados + 1;
+
+        contenedor.insertBefore(nuevo, parrafo1);
+
+        mostrarLog(
+            'contenedor.insertBefore(nuevo, parrafo1)',
+            'Delante de #parrafo1',
+            'El método clásico <code>insertBefore</code> exige llamarse desde el <strong>padre</strong> (<code>#contenedor</code>) e indicar qué nodo hermano irá justo detrás (<code>#parrafo1</code>).'
+        );
+    });
+
+    // 2B. after() -> Después de #parrafo2
+    document.getElementById('btnAfter').addEventListener('click', function(event) {
+        event.preventDefault();
+        const parrafo2 = document.getElementById('parrafo2');
+
+        const nuevo = document.createElement('p');
+        nuevo.textContent = 'Párrafo #' + contadorCreados + ' insertado con parrafo2.after(nuevo)';
+        nuevo.classList.add('highlight-nuevo');
+        contadorCreados = contadorCreados + 1;
+
+        parrafo2.after(nuevo);
+
+        mostrarLog(
+            'parrafo2.after(nuevo)',
+            'Inmediatamente después de #parrafo2',
+            'Con <code>.after()</code> (o <code>.before()</code>) el código es mucho más directo porque el nodo hermano de referencia se encarga de colocar el nuevo elemento a su lado.'
+        );
+    });
+
+    // 2C. insertBefore(nuevo, null) -> Equivalente a appendChild
+    document.getElementById('btnInsertNull').addEventListener('click', function(event) {
+        event.preventDefault();
+        const contenedor = document.getElementById('contenedor');
+
+        const nuevo = document.createElement('p');
+        nuevo.textContent = 'Párrafo #' + contadorCreados + ' insertado con insertBefore(nuevo, null)';
+        nuevo.classList.add('highlight-nuevo');
+        contadorCreados = contadorCreados + 1;
+
+        contenedor.insertBefore(nuevo, null);
+
+        mostrarLog(
+            'contenedor.insertBefore(nuevo, null)',
+            'Al final de #contenedor (sin nodo de referencia)',
+            'Cuando el segundo parámetro de <code>insertBefore</code> es <code>null</code>, el navegador entiende que no hay ningún nodo detrás y lo coloca al final del contenedor.'
+        );
+    });
+
+    // 3A. Sin clonar -> Mueve el mismo nodo de sitio
+    document.getElementById('btnSinClonar').addEventListener('click', function(event) {
+        event.preventDefault();
+        const contenedor = document.getElementById('contenedor');
+        const parrafo1 = document.getElementById('parrafo1');
+
+        if (!estaArriba) {
+            contenedor.insertBefore(nodoPlantilla, parrafo1);
+            estaArriba = true;
+            mostrarLog(
+                'contenedor.insertBefore(nodoPlantilla, parrafo1) [SIN CLONAR]',
+                'Situado antes de #parrafo1',
+                'El nodo rojo se ha insertado arriba. <strong>Pulsa otra vez este mismo botón</strong>: verás que no aparece un segundo párrafo rojo, sino que el mismo nodo <strong>se arranca de arriba y se mueve abajo</strong>.'
+            );
+        } else {
+            contenedor.insertBefore(nodoPlantilla, null);
+            estaArriba = false;
+            mostrarLog(
+                'contenedor.insertBefore(nodoPlantilla, null) [SIN CLONAR]',
+                'Trasladado al final de #contenedor',
+                'Como <code>nodoPlantilla</code> es una única referencia en memoria, insertarlo en otro lugar lo elimina automáticamente de su ubicación previa.'
+            );
+        }
+    });
+
+    // 3B. cloneNode(true) -> Clonación profunda (etiqueta + contenido)
+    document.getElementById('btnConClonarTrue').addEventListener('click', function(event) {
+        event.preventDefault();
+        const parrafo2 = document.getElementById('parrafo2');
+        const clonProfundo = nodoPlantilla.cloneNode(true);
+        clonProfundo.classList.remove('highlight-movido');
+        clonProfundo.classList.add('highlight-nuevo');
+        clonProfundo.textContent = 'Clon profundo #' + contadorCreados + ' creado con cloneNode(true)';
+        contadorCreados = contadorCreados + 1;
+
+        parrafo2.after(clonProfundo);
+
+        mostrarLog(
+            'nodoPlantilla.cloneNode(true)',
+            'Nuevo nodo independiente tras #parrafo2',
+            'Al pasar <code>true</code>, se clona tanto la etiqueta <code>p</code> como todo su texto e hijos internos. Cada clic genera un nodo nuevo independiente.'
+        );
+    });
+
+    // 3C. cloneNode(false) -> Clonación superficial (solo etiqueta vacía)
+    document.getElementById('btnConClonarFalse').addEventListener('click', function(event) {
+        event.preventDefault();
+        const parrafo2 = document.getElementById('parrafo2');
+        const clonVacio = nodoPlantilla.cloneNode(false);
+        clonVacio.classList.remove('highlight-movido');
+        clonVacio.classList.add('highlight-vacio');
+
+        // Le añadimos un texto explicativo solo para que sea visible su altura en pantalla
+        const textoOriginalClonado = clonVacio.textContent;
+        clonVacio.textContent = '(Etiqueta p clonada con cloneNode(false): su textContent original llegó vacío -> "' + textoOriginalClonado + '")';
+
+        parrafo2.after(clonVacio);
+
+        mostrarLog(
+            'nodoPlantilla.cloneNode(false)',
+            'Etiqueta vacía tras #parrafo2',
+            'Al pasar <code>false</code>, <code>cloneNode</code> copia la etiqueta <code>p</code> y sus clases CSS, pero <strong>descarta su texto e hijos</strong> (<code>textContent</code> era una cadena vacía).'
+        );
+    });
+
+    // Restaurar estado inicial
+    document.getElementById('btnReset').addEventListener('click', function() {
+        sandbox.innerHTML = sandboxInitialHTML;
+        contadorCreados = 1;
+        estaArriba = false;
+        consoleBox.innerHTML = '<span class="log-title">// DOM restaurado a su estado original.</span>';
+    });
+</script>
+
+</body>
+</html>
