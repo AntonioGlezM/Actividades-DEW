@@ -1,0 +1,327 @@
+/* ===================================================================
+   Estilos del Formulario Dinámico de BJJ
+   Estética: academia de jiujitsu — tatami, cuero, colores de cinturón.
+   Sin neones ni aros de luz: solo sombras suaves y tipografía fuerte.
+=================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --fondo: #1b1b1c;
+  --panel: #242426;
+  --panel-claro: #2d2d30;
+  --borde: #3a3a3d;
+  --texto: #ece8e2;
+  --texto-tenue: #a8a39b;
+  --acento: #8a1f1f;      /* rojo cuero, el color clásico de una academia */
+  --acento-claro: #b5392f;
+  --oro: #c9a227;         /* para el campeón del torneo */
+
+  --cinturon-blanco: #f4f1ea;
+  --cinturon-blanco-texto: #1b1b1c;
+  --cinturon-azul: #1d4e89;
+  --cinturon-purpura: #5b2a86;
+  --cinturon-marron: #5a3a22;
+  --cinturon-negro: #141414;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 40px 20px 60px;
+  min-height: 100vh;
+  background-color: var(--fondo);
+  /* Trama sutil tipo tatami: un cuadriculado muy tenue, nada brillante */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: var(--texto);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0 0 6px;
+  color: var(--texto);
+}
+
+/* Franja de cinturones bajo el título, a modo de firma visual de la página */
+body::before {
+  content: "";
+  display: block;
+  width: min(520px, 90vw);
+  height: 8px;
+  margin-bottom: 34px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--cinturon-blanco) 0 20%,
+    var(--cinturon-azul) 20% 40%,
+    var(--cinturon-purpura) 40% 60%,
+    var(--cinturon-marron) 60% 80%,
+    var(--cinturon-negro) 80% 100%
+  );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  order: -1;
+}
+
+/* ---------- Contenedores "tarjeta" ---------- */
+.form-container,
+#combate-container,
+#torneo-container {
+  width: min(640px, 92vw);
+}
+
+.form-container:empty,
+#combate-container:empty,
+#torneo-container:empty {
+  display: none;
+}
+
+.form-container form,
+#combate-container > div,
+#torneo-container > div {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 26px 28px;
+  margin: 10px 0 28px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- Campos de formulario ---------- */
+label {
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-tenue);
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--panel-claro);
+  color: var(--texto);
+  font-size: 0.98rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--acento-claro);
+  background: #333336;
+}
+
+input:invalid {
+  /* el aviso nativo rojo lo gestionamos nosotros con los párrafos de error;
+     aquí solo suavizamos el contorno por defecto del navegador */
+  box-shadow: none;
+}
+
+p[id^="error"] {
+  min-height: 1.1em;
+  color: #e07a6e;
+  font-size: 0.85rem;
+  margin: 4px 0 0;
+}
+
+/* ---------- Botones ---------- */
+button {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 22px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { transform: translateY(1px); }
+
+/* Botones principales (crear formulario, comenzar combate, torneo) */
+#addAlumnoBtn,
+#iniciarCombateBtn,
+#iniciarTorneoBtn {
+  margin: 6px 8px 24px 0;
+  background: var(--acento);
+  color: #f3ece9;
+  box-shadow: 0 6px 16px rgba(138, 31, 31, 0.35);
+}
+#addAlumnoBtn:hover,
+#iniciarCombateBtn:hover,
+#iniciarTorneoBtn:hover {
+  background: var(--acento-claro);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(138, 31, 31, 0.4);
+}
+
+/* Botón de enviar dentro del formulario */
+button[type="submit"] {
+  margin-top: 20px;
+  background: #3a6b4f;
+  color: #eef6ef;
+  align-self: flex-start;
+}
+button[type="submit"]:hover { background: #46815f; }
+
+/* Botón "Simular Combate" / "Generar Torneo" dentro de su panel */
+#combate-container button[type="button"]:not([class]),
+#torneo-container button[type="button"]:not([class]) {
+  margin-top: 18px;
+  background: var(--oro);
+  color: #2b2308;
+  align-self: flex-start;
+}
+#combate-container button[type="button"]:not([class]):hover,
+#torneo-container button[type="button"]:not([class]):hover {
+  background: #e0ba34;
+}
+
+/* Botón "Eliminar" de cada fila */
+table button {
+  background: transparent;
+  color: #e07a6e;
+  border: 1px solid #6b3330;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+table button:hover {
+  background: #3a2422;
+}
+
+/* ---------- Tabla de alumnos ---------- */
+table {
+  width: min(900px, 94vw);
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  margin-bottom: 30px;
+}
+
+thead tr { background: #19191a; }
+
+th {
+  text-align: left;
+  padding: 14px 16px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+  border-bottom: 1px solid var(--borde);
+}
+
+td {
+  padding: 13px 16px;
+  font-size: 0.93rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
+tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* Insignias de color para la celda de cinturón, por nombre de clase */
+.celda-cinturon {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.cinturon-blanco { background: var(--cinturon-blanco); color: var(--cinturon-blanco-texto); }
+.cinturon-azul { background: var(--cinturon-azul); color: #eef3fb; }
+.cinturon-purpura { background: var(--cinturon-purpura); color: #f3ecfb; }
+.cinturon-marron { background: var(--cinturon-marron); color: #f6ede4; }
+.cinturon-negro { background: var(--cinturon-negro); color: #f0f0f0; border-color: rgba(255,255,255,0.2); }
+
+/* ---------- Resultados de combate y torneo ---------- */
+#resultadoCombate {
+  margin-top: 16px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  color: var(--oro);
+  min-height: 1.4em;
+}
+
+#resultadosTorneo h3 {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  color: var(--texto-tenue);
+  border-top: 1px solid var(--borde);
+  margin: 18px 0 8px;
+  padding-top: 14px;
+}
+#resultadosTorneo h3:first-child { border-top: none; margin-top: 4px; padding-top: 0; }
+
+#resultadosTorneo p {
+  margin: 4px 0;
+  font-size: 0.92rem;
+  color: var(--texto);
+}
+
+/* La última línea del torneo (el campeón) la distinguimos por posición,
+   igual que hicimos con tbody tr:last-child más arriba */
+#resultadosTorneo p:last-child {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--borde);
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.15rem;
+  color: var(--oro);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Pantalla inicial: título y botón; la tabla aparece cuando hay inscritos */
+#addAlumnoBtn {
+  margin-top: 28px;
+}
+
+#verInscritosBtn {
+  margin-top: 40px;
+  background: transparent;
+  color: var(--oro);
+  border: 1px solid var(--oro);
+  box-shadow: none;
+}
+
+#mensajeInscripcion {
+  color: #6fbf8b;
+  margin-top: 14px;
+}
