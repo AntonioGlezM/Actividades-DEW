@@ -1,5 +1,5 @@
 /* ===================================================================
-   Estilos del Formulario Dinámico de BJJ
+   Estilos del Panel de Inscripción al Torneo de BJJ
    Estética: academia de jiujitsu — tatami, cuero, colores de cinturón.
    Sin neones ni aros de luz: solo sombras suaves y tipografía fuerte.
 =================================================================== */
@@ -76,21 +76,11 @@ body::before {
 }
 
 /* ---------- Contenedores "tarjeta" ---------- */
-.form-container,
-#combate-container,
-#torneo-container {
+.form-container {
   width: min(640px, 92vw);
 }
 
-.form-container:empty,
-#combate-container:empty,
-#torneo-container:empty {
-  display: none;
-}
-
-.form-container form,
-#combate-container > div,
-#torneo-container > div {
+.form-container form {
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: 14px;
@@ -115,6 +105,7 @@ label {
 
 input[type="text"],
 input[type="number"],
+input[type="date"],
 select {
   width: 100%;
   padding: 10px 12px;
@@ -129,6 +120,7 @@ select {
 
 input[type="text"]:focus,
 input[type="number"]:focus,
+input[type="date"]:focus,
 select:focus {
   outline: none;
   border-color: var(--acento-claro);
@@ -141,7 +133,7 @@ input:invalid {
   box-shadow: none;
 }
 
-p[id^="error"] {
+p.error {
   min-height: 1.1em;
   color: #e07a6e;
   font-size: 0.85rem;
@@ -164,21 +156,24 @@ button {
 
 button:active { transform: translateY(1px); }
 
-/* Botones principales (crear formulario, comenzar combate, torneo) */
-#addAlumnoBtn,
-#iniciarCombateBtn,
-#iniciarTorneoBtn {
-  margin: 6px 8px 24px 0;
+/* Botones principales de la cabecera */
+#btnRegistrarse {
   background: var(--acento);
   color: #f3ece9;
   box-shadow: 0 6px 16px rgba(138, 31, 31, 0.35);
 }
-#addAlumnoBtn:hover,
-#iniciarCombateBtn:hover,
-#iniciarTorneoBtn:hover {
+#btnRegistrarse:hover {
   background: var(--acento-claro);
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(138, 31, 31, 0.4);
+}
+#btnVerInscritos {
+  background: transparent;
+  color: var(--oro);
+  border: 1px solid var(--oro);
+}
+#btnVerInscritos:hover {
+  background: rgba(201, 162, 39, 0.12);
 }
 
 /* Botón de enviar dentro del formulario */
@@ -189,19 +184,6 @@ button[type="submit"] {
   align-self: flex-start;
 }
 button[type="submit"]:hover { background: #46815f; }
-
-/* Botón "Simular Combate" / "Generar Torneo" dentro de su panel */
-#combate-container button[type="button"]:not([class]),
-#torneo-container button[type="button"]:not([class]) {
-  margin-top: 18px;
-  background: var(--oro);
-  color: #2b2308;
-  align-self: flex-start;
-}
-#combate-container button[type="button"]:not([class]):hover,
-#torneo-container button[type="button"]:not([class]):hover {
-  background: #e0ba34;
-}
 
 /* Botón "Eliminar" de cada fila */
 table button {
@@ -215,7 +197,7 @@ table button:hover {
   background: #3a2422;
 }
 
-/* ---------- Tabla de alumnos ---------- */
+/* ---------- Tabla de inscritos ---------- */
 table {
   width: min(900px, 94vw);
   border-collapse: collapse;
@@ -267,61 +249,138 @@ tbody tr:last-child td { border-bottom: none; }
 .cinturon-marron { background: var(--cinturon-marron); color: #f6ede4; }
 .cinturon-negro { background: var(--cinturon-negro); color: #f0f0f0; border-color: rgba(255,255,255,0.2); }
 
-/* ---------- Resultados de combate y torneo ---------- */
-#resultadoCombate {
-  margin-top: 16px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
-  color: var(--oro);
-  min-height: 1.4em;
+
+/* ===================================================================
+   Estructura de la página (vistas, buscador, aviso, gráfica)
+=================================================================== */
+
+/* El atributo hidden siempre gana, aunque el elemento tenga display propio */
+[hidden] { display: none !important; }
+
+/* Clase para ocultar filas al filtrar (se añade/quita desde el código) */
+.oculto { display: none; }
+
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-#resultadosTorneo h3 {
-  font-family: 'Oswald', sans-serif;
-  text-transform: uppercase;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  color: var(--texto-tenue);
-  border-top: 1px solid var(--borde);
-  margin: 18px 0 8px;
-  padding-top: 14px;
+.acciones-principales {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 26px 0 30px;
 }
-#resultadosTorneo h3:first-child { border-top: none; margin-top: 4px; padding-top: 0; }
 
-#resultadosTorneo p {
-  margin: 4px 0;
+main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+main > section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Aviso de seguridad: destaca sobre el resto de errores */
+#avisoSeguridad {
+  background: rgba(176, 58, 46, 0.14);
+  border: 1px solid #b03a2e;
+  border-left-width: 5px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
   font-size: 0.92rem;
-  color: var(--texto);
+  color: #f0b4ab;
 }
 
-/* La última línea del torneo (el campeón) la distinguimos por posición,
-   igual que hicimos con tbody tr:last-child más arriba */
-#resultadosTorneo p:last-child {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--borde);
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.15rem;
-  color: var(--oro);
+/* ---------- Buscador y contador ---------- */
+.barra-busqueda {
+  width: min(900px, 94vw);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.barra-busqueda input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--panel-claro);
+  color: var(--texto);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+
+.barra-busqueda input:focus {
+  outline: none;
+  border-color: var(--acento-claro);
+}
+
+#contador {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  color: var(--texto-tenue);
+}
+
+/* ---------- Estado de la inscripción (se asigna la clase desde el código) ---------- */
+.estado {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+.estado-pendiente { background: rgba(201, 162, 39, 0.15); color: #dcc15b; border-color: rgba(201, 162, 39, 0.4); }
+.estado-confirmado { background: rgba(58, 107, 79, 0.25); color: #8fd0a8; border-color: rgba(58, 107, 79, 0.6); }
+.estado-pagado { background: rgba(29, 78, 137, 0.3); color: #9fc2ee; border-color: rgba(29, 78, 137, 0.7); }
+
+/* Botón para cambiar el estado: mismo estilo discreto que "Eliminar" pero neutro */
+table button.btn-estado {
+  color: var(--texto);
+  border-color: var(--borde);
+  margin-right: 8px;
+}
+table button.btn-estado:hover { background: var(--panel-claro); }
+
+/* ---------- Gráfica ---------- */
+.grafica-contenedor {
+  width: min(900px, 94vw);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 22px 26px 26px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Pantalla inicial: título y botón; la tabla aparece cuando hay inscritos */
-#addAlumnoBtn {
-  margin-top: 28px;
+.grafica-contenedor h2 {
+  margin: 0 0 16px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
 }
 
-#verInscritosBtn {
-  margin-top: 40px;
-  background: transparent;
-  color: var(--oro);
-  border: 1px solid var(--oro);
-  box-shadow: none;
+.grafica-contenedor canvas {
+  max-height: 340px;
 }
 
-#mensajeInscripcion {
-  color: #6fbf8b;
-  margin-top: 14px;
+@media (max-width: 640px) {
+  h1 { font-size: 1.7rem; }
+  .barra-busqueda { flex-direction: column; align-items: stretch; gap: 8px; }
+  table { font-size: 0.85rem; }
 }
